@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <title>Система управління проектами</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 30px auto; padding: 0 15px; color: #222; }
+        h1 { margin-bottom: 4px; }
+        .stat { color: #666; margin-bottom: 20px; }
+        .project { border: 1px solid #ccc; border-radius: 8px; padding: 12px 16px; margin-bottom: 18px; }
+        .project h2 { margin: 0 0 8px; font-size: 20px; display: flex; justify-content: space-between; }
+        ul { list-style: none; padding: 0; margin: 0 0 10px; }
+        li { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid #eee; }
+        li.done .text { text-decoration: line-through; color: #888; }
+        .text { flex: 1; }
+        .deadline { color: #777; font-size: 13px; }
+        form.inline { display: inline; margin: 0; }
+        input[type=text], input[type=date] { padding: 5px; }
+        button { padding: 5px 10px; cursor: pointer; }
+        .empty { color: #888; }
+    </style>
+</head>
+<body>
+    <h1>Система управління проектами</h1>
+    <div class="stat">Завдань виконано: {{ finished }} з {{ total }}</div>
+
+    {% for project in projects %}
+    <div class="project">
+        <h2>
+            <span>{{ project.name }}</span>
+            <form class="inline" method="post" action="{{ url_for('delete_project', project_id=project.id) }}">
+                <button type="submit">Видалити проєкт</button>
+            </form>
+        </h2>
+        <ul>
+            {% for task in by_project[project.id] %}
+            <li class="{{ 'done' if task.done else '' }}">
+                <span class="text">{{ task.content }}</span>
+                {% if task.deadline %}<span class="deadline">до {{ task.deadline }}</span>{% endif %}
+                <span class="deadline">{{ 'виконано' if task.done else 'не виконано' }}</span>
+                <form class="inline" method="post" action="{{ url_for('done', task_id=task.id) }}">
+                    <button type="submit">{{ 'Повернути' if task.done else 'Виконано' }}</button>
+                </form>
+                <form class="inline" method="post" action="{{ url_for('delete_task', task_id=task.id) }}">
+                    <button type="submit">Видалити</button>
+                </form>
+            </li>
+            {% else %}
+            <li class="empty">Завдань ще немає</li>
+            {% endfor %}
+        </ul>
+        <form method="post" action="{{ url_for('add_task') }}">
+            <input type="hidden" name="project_id" value="{{ project.id }}">
+            <input type="text" name="content" placeholder="Опис завдання" required>
+            <input type="date" name="deadline">
+            <button type="submit">Додати завдання</button>
+        </form>
+    </div>
+    {% else %}
+    <p class="empty">Проєктів ще немає, додайте перший.</p>
+    {% endfor %}
+
+    <h2>Новий проєкт</h2>
+    <form method="post" action="{{ url_for('add_project') }}">
+        <input type="text" name="name" placeholder="Назва проєкту" required>
+        <button type="submit">Додати проєкт</button>
+    </form>
+</body>
+</html>
